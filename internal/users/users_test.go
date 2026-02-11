@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mohamedveron/go_app_template/internal/users/domain"
+	"github.com/mohamedveron/RAG-TEST/internal/users/domain"
 )
 
 func TestUser_Sanitize(t *testing.T) {

@@ -1,7 +1,7 @@
 package persistence
 
 import (
-	"github.com/mohamedveron/go_app_template/internal/pkg/datastore"
+	"github.com/mohamedveron/RAG-TEST/internal/pkg/datastore"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 

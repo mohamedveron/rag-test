@@ -6,17 +6,18 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/mohamedveron/go_app_template/cmd/server/http"
-	"github.com/mohamedveron/go_app_template/internal/pkg/datastore"
-	"github.com/mohamedveron/go_app_template/internal/pkg/logger"
+	"github.com/mohamedveron/RAG-TEST/cmd/server/http"
+	"github.com/mohamedveron/RAG-TEST/internal/pkg/datastore"
+	"github.com/mohamedveron/RAG-TEST/internal/pkg/logger"
 )
 
 // Configs struct handles all dependencies required for handling configurations
 type Configs struct {
-	AppName              string `yaml:"appName" env:"APP_NAME" envDefault:"dsp"`
-	Version              string `yaml:"version" env:"APP_VERSION" envDefault:"v0.0.0"`
+	AppName              string `yaml:"appName" env:"APP_NAME" envDefault:"rag-chatbot"`
+	Version              string `yaml:"version" env:"APP_VERSION" envDefault:"v0.1.0"`
 	ServiceAccountBase64 string `yaml:"serviceAccountBase64" env:"SERVICE_ACCOUNT_BASE64"`
 	Environment          string `yaml:"goenv" env:"GOENV"`
+	OpenAIAPIKey         string `yaml:"openaiApiKey" env:"OPENAI_API_KEY"`
 
 	MongoDB struct {
 		URI                    string        `env:"CONNECTION_STRING"`
@@ -76,7 +77,21 @@ func (cfg *Configs) AppFullname() string {
 	return fmt.Sprintf("%s%s", cfg.AppName, cfg.Version)
 }
 
+// OpenAI returns OpenAI configuration
+func (cfg *Configs) OpenAI() (string, error) {
+	apiKey := cfg.OpenAIAPIKey
+	if apiKey == "" {
+		return "", fmt.Errorf("OPENAI_API_KEY environment variable is required")
+	}
+	return apiKey, nil
+}
+
 // New returns an instance of Config with all the required dependencies initialized
 func New() (*Configs, error) {
-	return &Configs{}, nil
+	cfg := &Configs{}
+
+	// Load OpenAI API key from environment
+	cfg.OpenAIAPIKey = os.Getenv("OPENAI_API_KEY")
+
+	return cfg, nil
 }

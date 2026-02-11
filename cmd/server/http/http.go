@@ -12,8 +12,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
-	"github.com/mohamedveron/go_app_template/internal/api"
-	"github.com/mohamedveron/go_app_template/internal/pkg/logger"
+	"github.com/mohamedveron/RAG-TEST/internal/api"
+	"github.com/mohamedveron/RAG-TEST/internal/pkg/logger"
 	"github.com/pkg/errors"
 )
 
@@ -158,6 +158,16 @@ func New(apis *api.API, cfg *Config) *HTTP {
 	address := fmt.Sprintf("%s:%d", cfg.Host, cfg.Port)
 	logger.Info("address of the app= ", address)
 	HandlerFromMux(ht, v1Router)
+
+	// Document routes
+	v1Router.Post("/documents", ht.IngestDocument)
+	v1Router.Post("/documents/batch", ht.IngestBatch)
+	v1Router.Post("/documents/search", ht.SearchDocuments)
+	v1Router.Get("/documents", ht.ListDocuments)
+	v1Router.Get("/documents/{id}", ht.GetDocument)
+	v1Router.Delete("/documents/{id}", ht.DeleteDocument)
+	v1Router.Get("/documents/author/{author}", ht.GetDocumentsByAuthor)
+
 	router.Mount("/api/v1", v1Router)
 	ht.server = &http.Server{
 		Addr:              address,

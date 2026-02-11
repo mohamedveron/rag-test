@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/mohamedveron/go_app_template/internal/users/domain"
+	"github.com/mohamedveron/RAG-TEST/internal/users/domain"
 )
 
 // CreateUser creates a new user

@@ -1,7 +1,7 @@
 package users
 
 import (
-	"github.com/mohamedveron/go_app_template/internal/users/persistence"
+	"github.com/mohamedveron/RAG-TEST/internal/users/persistence"
 )
 
 // Users struct holds all the dependencies required for the users package. And exposes all services

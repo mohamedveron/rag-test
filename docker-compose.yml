@@ -1,11 +1,16 @@
 services:
 
   postgres:
-    image: "postgres"
+    image: "pgvector/pgvector:pg16"
     environment:
       POSTGRES_PASSWORD: 123321
       POSTGRES_USER: root
       POSTGRES_DB: go_app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./schemas:/docker-entrypoint-initdb.d
     networks:
       - go_app_network
 
@@ -25,3 +30,6 @@ services:
 
 networks:
   go_app_network:
+
+volumes:
+  postgres_data:

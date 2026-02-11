@@ -9,7 +9,7 @@ import (
 	"github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/mohamedveron/go_app_template/internal/users/domain"
+	"github.com/mohamedveron/RAG-TEST/internal/users/domain"
 )
 
 type UserPostgresPersistence struct {
