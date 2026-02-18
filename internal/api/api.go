@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/mohamedveron/RAG-TEST/internal/documents"
-	"github.com/mohamedveron/RAG-TEST/internal/users"
 )
 
 var (
@@ -13,7 +12,6 @@ var (
 
 // API holds all the dependencies required to expose APIs. And each API is a function with *API as its receiver
 type API struct {
-	users     *users.UsersService
 	documents DocumentsAPI
 }
 
@@ -36,9 +34,8 @@ func (a *API) Documents() DocumentsAPI {
 }
 
 // NewService returns a new instance of API with all the dependencies initialized
-func NewService(us *users.UsersService, ds *documents.Service) (*API, error) {
+func NewService(ds *documents.Service) (*API, error) {
 	return &API{
-		users: us,
 		documents: &documentsAPI{
 			docService: ds,
 		},

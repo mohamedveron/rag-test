@@ -9,8 +9,9 @@ import (
 
 // Service handles embedding generation using OpenAI
 type Service struct {
-	client *openai.Client
-	model  string
+	client    *openai.Client
+	model     openai.EmbeddingModel
+	modelName string
 }
 
 // Config holds the configuration for the embeddings service
@@ -25,16 +26,23 @@ func NewService(cfg *Config) (*Service, error) {
 		return nil, fmt.Errorf("OpenAI API key is required")
 	}
 
-	model := cfg.Model
-	if model == "" {
-		model = openai.SmallEmbedding3 // text-embedding-3-small (1536 dimensions)
+	modelName := cfg.Model
+	if modelName == "" {
+		modelName = "text-embedding-3-small" // text-embedding-3-small (1536 dimensions)
+	}
+
+	// Parse the model name into EmbeddingModel type
+	var model openai.EmbeddingModel
+	if err := model.UnmarshalText([]byte(modelName)); err != nil {
+		return nil, fmt.Errorf("invalid embedding model: %w", err)
 	}
 
 	client := openai.NewClient(cfg.APIKey)
 
 	return &Service{
-		client: client,
-		model:  model,
+		client:    client,
+		model:     model,
+		modelName: modelName,
 	}, nil
 }
 
@@ -46,7 +54,7 @@ func (s *Service) GenerateEmbedding(ctx context.Context, text string) ([]float32
 
 	resp, err := s.client.CreateEmbeddings(ctx, openai.EmbeddingRequest{
 		Input: []string{text},
-		Model: openai.EmbeddingModel(s.model),
+		Model: s.model,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create embedding: %w", err)
@@ -79,7 +87,7 @@ func (s *Service) GenerateBatchEmbeddings(ctx context.Context, texts []string) (
 		batch := texts[i:end]
 		resp, err := s.client.CreateEmbeddings(ctx, openai.EmbeddingRequest{
 			Input: batch,
-			Model: openai.EmbeddingModel(s.model),
+			Model: s.model,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("failed to create embeddings for batch: %w", err)
@@ -97,7 +105,7 @@ func (s *Service) GenerateBatchEmbeddings(ctx context.Context, texts []string) (
 func (s *Service) GetDimensions() int {
 	// text-embedding-3-small produces 1536 dimensions
 	// text-embedding-3-large produces 3072 dimensions
-	if s.model == string(openai.LargeEmbedding3) {
+	if s.modelName == "text-embedding-3-large" {
 		return 3072
 	}
 	return 1536

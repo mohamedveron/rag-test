@@ -7,22 +7,22 @@ import (
 	"fmt"
 
 	"github.com/Masterminds/squirrel"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/mohamedveron/RAG-TEST/internal/documents/domain"
-	"github.com/mohamedveron/RAG-TEST/internal/pkg/datastore"
 	"github.com/pgvector/pgvector-go"
 )
 
 // DocumentPostgresStore implements DocumentStore for PostgreSQL with pgvector
 type DocumentPostgresStore struct {
-	ds *datastore.Service
+	pool *pgxpool.Pool
 }
 
 // NewDocumentPostgresStore creates a new PostgreSQL document store
-func NewDocumentPostgresStore(ds *datastore.Service) (*DocumentPostgresStore, error) {
-	if ds == nil {
-		return nil, fmt.Errorf("datastore service cannot be nil")
+func NewDocumentPostgresStore(pool *pgxpool.Pool) (*DocumentPostgresStore, error) {
+	if pool == nil {
+		return nil, fmt.Errorf("database pool cannot be nil")
 	}
-	return &DocumentPostgresStore{ds: ds}, nil
+	return &DocumentPostgresStore{pool: pool}, nil
 }
 
 // CreateDocument creates a new document with its embedding
@@ -40,7 +40,7 @@ func (s *DocumentPostgresStore) CreateDocument(ctx context.Context, doc *domain.
 
 	embedding := pgvector.NewVector(doc.Embedding)
 
-	err = s.ds.Pool.QueryRow(
+	err = s.pool.QueryRow(
 		ctx,
 		query,
 		doc.Content,
@@ -71,7 +71,7 @@ func (s *DocumentPostgresStore) GetDocumentByID(ctx context.Context, id int) (*d
 	var metadataJSON []byte
 	var embedding pgvector.Vector
 
-	err := s.ds.Pool.QueryRow(ctx, query, id).Scan(
+	err := s.pool.QueryRow(ctx, query, id).Scan(
 		&doc.ID,
 		&doc.Content,
 		&doc.ContentType,
@@ -116,7 +116,7 @@ func (s *DocumentPostgresStore) SearchSimilarDocuments(ctx context.Context, embe
 
 	embeddingVec := pgvector.NewVector(embedding)
 
-	rows, err := s.ds.Pool.Query(ctx, query, embeddingVec, limit)
+	rows, err := s.pool.Query(ctx, query, embeddingVec, limit)
 	if err != nil {
 		return nil, fmt.Errorf("failed to search similar documents: %w", err)
 	}
@@ -179,7 +179,7 @@ func (s *DocumentPostgresStore) ListDocuments(ctx context.Context, offset, limit
 		return nil, fmt.Errorf("failed to build query: %w", err)
 	}
 
-	rows, err := s.ds.Pool.Query(ctx, sql, args...)
+	rows, err := s.pool.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list documents: %w", err)
 	}
@@ -226,7 +226,7 @@ func (s *DocumentPostgresStore) ListDocuments(ctx context.Context, offset, limit
 func (s *DocumentPostgresStore) DeleteDocument(ctx context.Context, id int) error {
 	query := `DELETE FROM documents WHERE id = $1`
 
-	cmdTag, err := s.ds.Pool.Exec(ctx, query, id)
+	cmdTag, err := s.pool.Exec(ctx, query, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete document: %w", err)
 	}
@@ -254,7 +254,7 @@ func (s *DocumentPostgresStore) UpdateDocument(ctx context.Context, doc *domain.
 
 	embedding := pgvector.NewVector(doc.Embedding)
 
-	err = s.ds.Pool.QueryRow(
+	err = s.pool.QueryRow(
 		ctx,
 		query,
 		doc.Content,
@@ -293,7 +293,7 @@ func (s *DocumentPostgresStore) GetDocumentsByAuthor(ctx context.Context, author
 		return nil, fmt.Errorf("failed to build query: %w", err)
 	}
 
-	rows, err := s.ds.Pool.Query(ctx, sql, args...)
+	rows, err := s.pool.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get documents by author: %w", err)
 	}

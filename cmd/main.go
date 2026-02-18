@@ -11,8 +11,6 @@ import (
 	"github.com/mohamedveron/RAG-TEST/internal/pkg/datastore"
 	"github.com/mohamedveron/RAG-TEST/internal/pkg/embeddings"
 	"github.com/mohamedveron/RAG-TEST/internal/pkg/logger"
-	"github.com/mohamedveron/RAG-TEST/internal/users"
-	"github.com/mohamedveron/RAG-TEST/internal/users/persistence"
 )
 
 func main() {
@@ -31,18 +29,6 @@ func main() {
 	}
 
 	pqdriver, err := datastore.NewPostgresService(dscfg)
-	if err != nil {
-		logger.Fatal(fmt.Sprintf("%+v", err))
-		return
-	}
-
-	// Initialize users service
-	userStore, err := persistence.NewUserPostgresPersistence(pqdriver)
-	if err != nil {
-		logger.Fatal(fmt.Sprintf("%+v", err))
-		return
-	}
-	us, err := users.NewService(userStore)
 	if err != nil {
 		logger.Fatal(fmt.Sprintf("%+v", err))
 		return
@@ -83,7 +69,7 @@ func main() {
 	}
 
 	// Initialize API with all services
-	a, err := api.NewService(us, docService)
+	a, err := api.NewService(docService)
 	if err != nil {
 		logger.Fatal(fmt.Sprintf("%+v", err))
 		return
