@@ -2,6 +2,7 @@ package http
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -61,7 +62,7 @@ func (s *HTTP) IngestDocument(w http.ResponseWriter, r *http.Request) {
 
 	if err := s.apis.Documents().IngestDocument(r.Context(), doc); err != nil {
 		logger.Error("failed to ingest document", err)
-		respondWithError(w, http.StatusInternalServerError, "Failed to ingest document")
+		respondWithError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to ingest document: %v", err))
 		return
 	}
 
@@ -107,7 +108,7 @@ func (s *HTTP) IngestBatch(w http.ResponseWriter, r *http.Request) {
 
 	if err := s.apis.Documents().IngestBatch(r.Context(), docs); err != nil {
 		logger.Error("failed to ingest batch", err)
-		respondWithError(w, http.StatusInternalServerError, "Failed to ingest documents")
+		respondWithError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to ingest documents: %v", err))
 		return
 	}
 
@@ -160,7 +161,7 @@ func (s *HTTP) ListDocuments(w http.ResponseWriter, r *http.Request) {
 	docs, err := s.apis.Documents().ListDocuments(r.Context(), offset, limit)
 	if err != nil {
 		logger.Error("failed to list documents", err)
-		respondWithError(w, http.StatusInternalServerError, "Failed to list documents")
+		respondWithError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to list documents: %v", err))
 		return
 	}
 

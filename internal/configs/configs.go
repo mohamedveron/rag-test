@@ -18,18 +18,7 @@ type Configs struct {
 	ServiceAccountBase64 string `yaml:"serviceAccountBase64" env:"SERVICE_ACCOUNT_BASE64"`
 	Environment          string `yaml:"goenv" env:"GOENV"`
 	OpenAIAPIKey         string `yaml:"openaiApiKey" env:"OPENAI_API_KEY"`
-
-	MongoDB struct {
-		URI                    string        `env:"CONNECTION_STRING"`
-		PingTimeout            time.Duration `env:"PING_TIMEOUT" envDefault:"3s"`
-		ConnectTimeout         time.Duration `env:"CONNECT_TIMEOUT" envDefault:"5s"`
-		HeartbeatInterval      time.Duration `env:"HEARTBEAT_INTERVAL" envDefault:"10s"`
-		LocalThreshold         time.Duration `env:"LOCAL_THRESHOLD" envDefault:"15ms"`
-		MaxConnIdleTime        time.Duration `env:"MAX_CONN_IDLE_TIME" envDefault:"60s"`
-		MaxPoolSize            uint64        `env:"MAX_POOL_SIZE" envDefault:"100"`
-		MinPoolSize            uint64        `env:"MIN_POOL_SIZE" envDefault:"1"`
-		ServerSelectionTimeout time.Duration `env:"SERVER_SELECTION_TIMEOUT" envDefault:"30s"`
-	}
+	OpenAiSecretName     string `env:"OPEN_AI_SECRET_NAME" envDefault:""`
 }
 
 // HTTP returns the configuration required for HTTP package
@@ -54,14 +43,39 @@ func (cfg *Configs) HTTP() (*http.Config, error) {
 
 // Datastore returns datastore configuration
 func (cfg *Configs) Datastore() (*datastore.Config, error) {
+	host := os.Getenv("POSTGRES_HOST")
+	if host == "" {
+		host = "localhost" // Default to localhost for local development
+	}
+
+	port := os.Getenv("POSTGRES_PORT")
+	if port == "" {
+		port = "5432"
+	}
+
+	dbName := os.Getenv("POSTGRES_DB")
+	if dbName == "" {
+		dbName = "go_app"
+	}
+
+	username := os.Getenv("POSTGRES_USER")
+	if username == "" {
+		username = "root"
+	}
+
+	password := os.Getenv("POSTGRES_PASSWORD")
+	if password == "" {
+		password = "123321"
+	}
+
 	return &datastore.Config{
-		Host:   "postgres",
-		Port:   "5432",
+		Host:   host,
+		Port:   port,
 		Driver: "postgres",
 
-		StoreName: "go_app",
-		Username:  "root",
-		Password:  "123321",
+		StoreName: dbName,
+		Username:  username,
+		Password:  password,
 
 		SSLMode: "",
 
@@ -92,6 +106,8 @@ func New() (*Configs, error) {
 
 	// Load OpenAI API key from environment
 	cfg.OpenAIAPIKey = os.Getenv("OPENAI_API_KEY")
+
+	cfg.OpenAiSecretName = os.Getenv("OPEN_AI_SECRET_NAME")
 
 	return cfg, nil
 }
